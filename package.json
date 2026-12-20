@@ -1,0 +1,17 @@
+{
+  "name": "golden-spatula-coach-ios",
+  "version": "1.0.0",
+  "description": "Golden Spatula Set 19: Prismatic Tour Tactical Companion (Offline iOS App)",
+  "private": true,
+  "scripts": {
+    "sync:www": "python3 scripts/sync_www.py",
+    "cap:sync": "npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  }
+}

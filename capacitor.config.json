@@ -1,0 +1,15 @@
+{
+  "appId": "com.goldenspatula.coach",
+  "appName": "GS Coach Set 19",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#090d16",
+    "preferredContentMode": "mobile",
+    "allowsLinkPreview": false
+  }
+}

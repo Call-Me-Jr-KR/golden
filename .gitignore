@@ -1,0 +1,13 @@
+# Python & Virtual Environments
+.venv/
+__pycache__/
+*.pyc
+data/custom_override.json
+
+# Node & Capacitor build artifacts (generated automatically in GitHub Actions)
+node_modules/
+www/
+ios/
+*.ipa
+.DS_Store
+Thumbs.db

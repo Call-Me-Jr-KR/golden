@@ -1,0 +1,101 @@
+name: Build iOS IPA (Golden Spatula Coach)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ios-ipa:
+    name: Build Unsigned iOS .ipa (Xcode)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build offline www/ web bundle
+        run: python3 scripts/sync_www.py
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Generate & sync Capacitor iOS project
+        run: |
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Configure iOS App Icon & Info.plist permissions
+        run: |
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'ใช้สำหรับเลือกรูปสกรีนช็อตหน้าจอเกม Golden Spatula เพื่อสแกน Augment และไอเทม'" "$PLIST" || \
+          /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription 'ใช้สำหรับเลือกรูปสกรีนช็อตหน้าจอเกม Golden Spatula เพื่อสแกน Augment และไอเทม'" "$PLIST"
+
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'ใช้สำหรับถ่ายภาพหน้าจอเกม Golden Spatula เพื่อช่วยวิเคราะห์คอมพ์'" "$PLIST" || \
+          /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription 'ใช้สำหรับถ่ายภาพหน้าจอเกม Golden Spatula เพื่อช่วยวิเคราะห์คอมพ์'" "$PLIST"
+
+          /usr/libexec/PlistBuddy -c "Add :UIStatusBarStyle string 'UIStatusBarStyleLightContent'" "$PLIST" || \
+          /usr/libexec/PlistBuddy -c "Set :UIStatusBarStyle 'UIStatusBarStyleLightContent'" "$PLIST"
+
+          /usr/libexec/PlistBuddy -c "Add :UIViewControllerBasedStatusBarAppearance bool false" "$PLIST" || \
+          /usr/libexec/PlistBuddy -c "Set :UIViewControllerBasedStatusBarAppearance false" "$PLIST"
+
+          if [ -f "resources/icon.png" ]; then
+            ICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+            sips -z 1024 1024 "resources/icon.png" --out "$ICON_DIR/AppIcon-512@2x.png"
+          fi
+
+      - name: Build iOS Release App (No Code Signing for Sideloading)
+        run: |
+          cd ios/App
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild \
+              -workspace App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              AD_HOC_CODE_SIGNING_ALLOWED=YES \
+              build
+          else
+            xcodebuild \
+              -project App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              AD_HOC_CODE_SIGNING_ALLOWED=YES \
+              build
+          fi
+
+      - name: Package Payload into GoldenSpatulaCoach-Set19.ipa
+        run: |
+          APP_PATH=$(find ios/App/build -name "App.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: App.app not found!"
+            exit 1
+          fi
+          mkdir -p ipa_out/Payload
+          cp -R "$APP_PATH" ipa_out/Payload/App.app
+          cd ipa_out
+          zip -r -9 ../GoldenSpatulaCoach-Set19.ipa Payload
+          cd ..
+          ls -lh GoldenSpatulaCoach-Set19.ipa
+
+      - name: Upload iOS .ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoldenSpatulaCoach-Set19-iOS-IPA
+          path: GoldenSpatulaCoach-Set19.ipa
+          retention-days: 30

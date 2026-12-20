@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GS Coach" />
+  <meta name="theme-color" content="#090d16" />
+  <title>Golden Spatula Companion — Set 19</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css?v=12" />
+</head>
+<body>
+  <!-- Clean Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">🍳</div>
+        <div>
+          <h1>Golden Spatula <span class="gold-text">Coach</span></h1>
+          <div class="brand-sub">
+            <span id="setBadge" class="pill pill-gold">Set 19: Prismatic Tour • 19.2</span>
+            <button id="lanBadge" class="pill pill-subtle" title="คลิกคัดลอกลิงก์เปิดบนมือถือ/แท็บเล็ต (Wi-Fi เดียวกัน)">
+              📱 เปิดบนมือถือ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-Tap Game Phase + Compact Controls -->
+      <div class="match-bar">
+        <div class="phase-pills" id="phasePills" title="แตะเลือกช่วงเกมอย่างไว">
+          <button class="phase-pill active" data-stage="1-1" data-level="1" data-gold="0" data-hp="100">เปิดเกม 1-1</button>
+          <button class="phase-pill" data-stage="2-1" data-level="4" data-gold="10">ต้นเกม 2-1</button>
+          <button class="phase-pill" data-stage="3-2" data-level="6" data-gold="30">กลางเกม 3-2</button>
+          <button class="phase-pill" data-stage="4-2" data-level="8" data-gold="40">เข้าเลต 4-2</button>
+          <button class="phase-pill" data-stage="5-1" data-level="9" data-gold="30">ท้ายเกม 5-1</button>
+        </div>
+
+        <div class="match-mini-group">
+          <div class="match-control">
+            <label for="stageSelect">สเตจ</label>
+            <select id="stageSelect">
+              <option value="1-1" selected>1-1</option>
+              <option value="1-2">1-2</option>
+              <option value="1-3">1-3</option>
+              <option value="1-4">1-4</option>
+              <option value="2-1">2-1</option>
+              <option value="2-5">2-5</option>
+              <option value="3-2">3-2</option>
+              <option value="3-5">3-5</option>
+              <option value="4-1">4-1</option>
+              <option value="4-2">4-2</option>
+              <option value="4-5">4-5</option>
+              <option value="5-1">5-1</option>
+              <option value="5-5">5-5+</option>
+            </select>
+          </div>
+          <div class="match-control">
+            <label for="levelSelect">Lv</label>
+            <select id="levelSelect">
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+            </select>
+          </div>
+          <div class="match-control">
+            <label for="goldInput">💰</label>
+            <input id="goldInput" type="number" min="0" max="200" step="1" value="0" />
+          </div>
+          <div class="match-control" title="เลือดผู้เล่นปัจจุบัน (ถ้าต่ำกว่า 35 โค้ชจะปรับแผนเป็นโหมดกู้เลือดทันที)">
+            <label for="hpInput">❤️</label>
+            <input id="hpInput" type="number" min="1" max="100" step="5" value="100" />
+          </div>
+        </div>
+
+        <button id="quickScanBtn" class="btn btn-gold btn-sm" title="วางภาพหน้าจอ Ctrl+V หรือแชร์หน้าต่างเกม">
+          📷 สแกนภาพ
+        </button>
+        <button id="resetMatchBtn" class="btn btn-ghost btn-sm" title="ล้างข้อมูลเริ่มตาใหม่">
+          🔄 ตาใหม่
+        </button>
+      </div>
+    </div>
+
+    <!-- Clean 5-Tab Nav -->
+    <nav class="tab-nav" aria-label="เมนูหลัก">
+      <button class="tab-btn active" data-tab="comps">⚡ เล่นสด (โค้ช)</button>
+      <button class="tab-btn" data-tab="augments">✨ เทียบ Augment</button>
+      <button class="tab-btn" data-tab="items">⚔️ ตารางผสมของ</button>
+      <button class="tab-btn" data-tab="board">♟️ บอร์ดใหญ่ & เดินเงิน</button>
+      <button class="tab-btn" data-tab="scanner">📷 สแกนภาพ & ตั้งค่า</button>
+    </nav>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <!-- ==================== TAB 1: LIVE COACH (SIMPLIFIED & SUPER SMART) ==================== -->
+    <section id="tab-comps" class="tab-panel active">
+      <!-- Top Instant "DO THIS NOW" Coach Summary Bar -->
+      <div id="instantCoachBar" class="coach-hero">
+        <div class="coach-hero-col">
+          <div class="coach-hero-label">⚡ ผสมของคุ้มสุด (คำนวณ DPS/EHP จริง)</div>
+          <div id="heroSlamBox" class="coach-hero-val">เลือกไอเทมดิบอย่างน้อย 2 ชิ้นด้านล่าง</div>
+        </div>
+        <div class="coach-hero-col">
+          <div class="coach-hero-label">🛒 ตัวที่ควรรีบซื้อเพิ่ม</div>
+          <div id="heroBuyBox" class="coach-hero-val">กำลังคำนวณ...</div>
+        </div>
+        <div class="coach-hero-col">
+          <div class="coach-hero-label">🧠 คำแนะนำที่ดีที่สุด (วิเคราะห์เลือด/ดาเมจ/สกิล)</div>
+          <div id="heroPlanBox" class="coach-hero-val">กำลังคำนวณ...</div>
+        </div>
+      </div>
+
+      <div class="grid-layout">
+        <!-- Left Sidebar: Ultra-Fast Input -->
+        <aside class="panel input-panel">
+          <!-- Unified Omni-Search (1 box adds Champions, Completed Items, or Augments!) -->
+          <div class="omni-wrap search-wrap">
+            <input
+              id="omniSearchInput"
+              class="omni-input"
+              type="text"
+              placeholder="🔍 พิมพ์เพิ่มไว: ชื่อตัวละคร / ของเต็ม / Augment (ไทย หรือ EN)..."
+              autocomplete="off"
+            />
+            <div id="omniDropdown" class="dropdown hidden"></div>
+          </div>
+
+          <!-- Active Inventory Summary Chips (only shown when something is picked) -->
+          <div id="activeTray" class="active-tray hidden">
+            <div class="tray-head">
+              <span>🎒 ในมือตอนนี้</span>
+              <button class="link-btn" id="clearAllTrayBtn">ล้างทั้งหมด</button>
+            </div>
+            <div id="activeTrayChips" class="chip-list"></div>
+          </div>
+
+          <!-- Step 1: 9 Big Component Buttons -->
+          <div class="sub-section">
+            <div class="sub-head">
+              <h3>1. แตะไอเทมดิบที่มี <span class="muted">(คลิกขวา/ปุ่มลบ เพื่อลด)</span></h3>
+              <button class="link-btn" id="clearComponentsBtn">ล้าง</button>
+            </div>
+            <div id="componentsGrid" class="component-grid"></div>
+          </div>
+
+          <!-- Step 2: Smart Synergy-Sorted Champion Picker -->
+          <div class="sub-section">
+            <div class="sub-head">
+              <h3>2. แตะแชมเปี้ยนบนบอร์ด <span id="smartSortBadge" class="smart-badge hidden">✨ เรียงตัวเข้าซินเนอร์จี้ขึ้นบน</span></h3>
+              <button class="link-btn" id="clearChampsBtn">ล้าง</button>
+            </div>
+            <div class="champ-filter-row">
+              <div class="cost-pills" id="costFilterPills">
+                <button class="cost-pill active" data-cost="all">ทั้งหมด</button>
+                <button class="cost-pill cost-1" data-cost="1">1g</button>
+                <button class="cost-pill cost-2" data-cost="2">2g</button>
+                <button class="cost-pill cost-3" data-cost="3">3g</button>
+                <button class="cost-pill cost-4" data-cost="4">4g</button>
+                <button class="cost-pill cost-5" data-cost="5">5g</button>
+                <button class="cost-pill cost-7" data-cost="7">7g</button>
+              </div>
+              <input id="champSearch" type="text" placeholder="กรองชื่อตัวละคร (เช่น Ahri, เมล, คิยาน่า)..." />
+            </div>
+            <div id="championGrid" class="champ-grid"></div>
+          </div>
+
+          <!-- Quick Shortcut to Augment Compare -->
+          <div class="sub-section" style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="muted">มี Augment เด้งขึ้นมาให้เลือก?</span>
+            <button class="btn btn-secondary btn-sm" id="gotoAugmentBtn">✨ เทียบ 3 Augment →</button>
+          </div>
+        </aside>
+
+        <!-- Right Main Content: Clean Decision-First Recommendations -->
+        <div class="main-col">
+          <!-- Locked Comp Banner (if any) -->
+          <div id="lockedCompBanner" class="locked-banner hidden"></div>
+
+          <!-- Collapsible Slam Items Bar (Auto-expands when craftable items exist) -->
+          <div id="slamPanelBox" class="panel slam-panel hidden">
+            <div class="panel-head" style="margin-bottom:8px;">
+              <h2>⚡ ไอเทมที่ผสมได้ทันที</h2>
+              <span id="slamCountBadge" class="pill pill-gold"></span>
+            </div>
+            <div id="slamItemsRow" class="slam-row"></div>
+          </div>
+
+          <!-- Dynamic Computed Comps (Clean, Scannable, Inline Hex Board + 1-Click Buy!) -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 id="compSectionTitle">🧠 คอมพ์คำนวณสดสำหรับสถานการณ์นี้</h2>
+                <span id="compSectionHint" class="hint">แตะรูปตัวละครในการ์ดเพื่อติ๊กว่า "ซื้อแล้ว" ได้ทันที • กด "♟️ ดูบอร์ด" เพื่อดูตำแหน่งยืนตรงนี้เลย</span>
+              </div>
+              <div class="mode-switch" id="compModeSwitch">
+                <button class="mode-btn active" data-mode="dynamic">🧠 คำนวณสด</button>
+                <button class="mode-btn" data-mode="meta">📚 สูตรเมต้า</button>
+              </div>
+            </div>
+            <div id="compList" class="comp-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: AUGMENT ADVISOR ==================== -->
+    <section id="tab-augments" class="tab-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>✨ เลือก Augment 3 ช่อง — บอกทันทีว่าหยิบชิ้นไหนดีที่สุด</h2>
+            <p class="muted">พิมพ์ชื่อที่เห็นในเกม (ไทย/EN) หรือกด Ctrl+V วางภาพหน้าเลือก Augment</p>
+          </div>
+          <div class="aug-context-controls">
+            <label>เทียบกับคอมพ์:</label>
+            <select id="augCompSelect"></select>
+            <button id="clearAugSlotsBtn" class="btn btn-ghost btn-sm">ล้าง 3 ช่อง</button>
+          </div>
+        </div>
+
+        <div class="augment-slots-grid">
+          <div class="aug-slot" data-slot="0">
+            <div class="aug-slot-label">ช่องซ้าย</div>
+            <div class="search-wrap">
+              <input class="aug-slot-input" data-slot="0" type="text" placeholder="พิมพ์ชื่อ Augment ช่อง 1..." autocomplete="off" />
+              <div class="dropdown hidden" data-slot-dropdown="0"></div>
+            </div>
+            <div class="aug-slot-preview" id="augSlotPreview0"></div>
+          </div>
+          <div class="aug-slot" data-slot="1">
+            <div class="aug-slot-label">ช่องกลาง</div>
+            <div class="search-wrap">
+              <input class="aug-slot-input" data-slot="1" type="text" placeholder="พิมพ์ชื่อ Augment ช่อง 2..." autocomplete="off" />
+              <div class="dropdown hidden" data-slot-dropdown="1"></div>
+            </div>
+            <div class="aug-slot-preview" id="augSlotPreview1"></div>
+          </div>
+          <div class="aug-slot" data-slot="2">
+            <div class="aug-slot-label">ช่องขวา</div>
+            <div class="search-wrap">
+              <input class="aug-slot-input" data-slot="2" type="text" placeholder="พิมพ์ชื่อ Augment ช่อง 3..." autocomplete="off" />
+              <div class="dropdown hidden" data-slot-dropdown="2"></div>
+            </div>
+            <div class="aug-slot-preview" id="augSlotPreview2"></div>
+          </div>
+        </div>
+
+        <div id="augCompareResult" class="aug-result-area"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>📋 ค้นหา Augment ทั้งหมด (164 ชิ้น)</h2>
+          <div class="rarity-filters" id="augRarityFilters">
+            <button class="cost-pill active" data-rarity="all">ทั้งหมด</button>
+            <button class="cost-pill rarity-prismatic" data-rarity="Prismatic">Prismatic</button>
+            <button class="cost-pill rarity-gold" data-rarity="Gold">Gold</button>
+            <button class="cost-pill rarity-silver" data-rarity="Silver">Silver</button>
+          </div>
+        </div>
+        <input id="augTierSearch" class="full-input" type="text" placeholder="ค้นหา Augment (เช่น Reroll, K/DA, ทอง, ตั๋ว, เตาหลอม)..." />
+        <div id="augTierList" class="aug-tier-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ITEM HELPER & MATRIX ==================== -->
+    <section id="tab-items" class="tab-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>⚔️ ตารางผสมไอเทม 9×9</h2>
+          <span class="hint">ช่องขอบทอง = ผสมได้ทันทีจากของในมือ • แตะช่องเพื่อดูรายละเอียด</span>
+        </div>
+        <div class="matrix-scroll">
+          <table id="itemMatrixTable" class="item-matrix"></table>
+        </div>
+        <div id="matrixDetailCard" class="detail-box hidden"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>🔍 ของหลัก 3 ชิ้นที่ดีที่สุด (Best-in-Slot) — คำนวณครบทั้ง 94 ตัวละคร</h2>
+            <span class="hint">คำนวณจากค่าสถานะ + สกิลจริง + เมต้าแพตช์ 19.2 • ขอบทอง = ผสมได้ทันทีจากของดิบในมือ</span>
+          </div>
+          <span id="bisCountBadge" class="pill pill-gold">94 ตัวละคร</span>
+        </div>
+        <div class="bis-filter-controls">
+          <input id="bisSearchInput" type="text" placeholder="พิมพ์ชื่อแชมเปี้ยน เผ่า หรือชื่อไอเทม (เช่น Vayne, อาริ, กินซู, Shojin, K/DA)..." />
+          <div class="bis-pills-row">
+            <div class="cost-pills" id="bisRoleFilters">
+              <button class="cost-pill active" data-bis-role="all">ทั้งหมด</button>
+              <button class="cost-pill" data-bis-role="carry">🔥 แครี่/ดาเมจ</button>
+              <button class="cost-pill" data-bis-role="tank">🛡️ แทงก์</button>
+              <button class="cost-pill" data-bis-role="unlock">🔓 ตัวปลดล็อก (27)</button>
+            </div>
+            <div class="cost-pills" id="bisCostFilters">
+              <button class="cost-pill active" data-bis-cost="all">ทุกราคา</button>
+              <button class="cost-pill" data-bis-cost="1">1g</button>
+              <button class="cost-pill" data-bis-cost="2">2g</button>
+              <button class="cost-pill" data-bis-cost="3">3g</button>
+              <button class="cost-pill" data-bis-cost="4">4g</button>
+              <button class="cost-pill" data-bis-cost="5">5g</button>
+              <button class="cost-pill" data-bis-cost="7">7g</button>
+            </div>
+          </div>
+        </div>
+        <div id="bisList" class="bis-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: FULL HEX BOARD & LEVELING ==================== -->
+    <section id="tab-board" class="tab-panel">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>♟️ กระดานจัดตำแหน่ง 4×7 & แผนเดินเงิน</h2>
+          <div class="board-select-wrap">
+            <label for="boardCompSelect">คอมพ์:</label>
+            <select id="boardCompSelect"></select>
+            <button id="lockThisCompBtn" class="btn btn-gold btn-sm">📌 ล็อกคอมพ์นี้</button>
+          </div>
+        </div>
+
+        <div id="boardCompMeta" class="board-comp-meta"></div>
+
+        <div class="board-layout">
+          <div class="hex-section">
+            <div class="hex-legend">
+              <span><i class="dot dot-carry"></i> แครี่หลัก</span>
+              <span><i class="dot dot-tank"></i> แนวหน้า</span>
+              <span><i class="dot dot-support"></i> ซัพพอร์ต</span>
+            </div>
+            <div class="hex-arena">
+              <div class="arena-label">▲ ฝั่งศัตรู (แถวหน้า) ▲</div>
+              <div id="hexBoard" class="hex-board"></div>
+              <div class="arena-label">▼ แถวหลังฝั่งเรา ▼</div>
+            </div>
+            <div id="boardTipsBox" class="tips-box"></div>
+          </div>
+
+          <div class="econ-section">
+            <div class="sub-card">
+              <h3>📈 แผนอัปเลเวล & จังหวะโรล</h3>
+              <div id="liveActionCallout" class="live-callout"></div>
+              <div id="levelingTimeline" class="timeline"></div>
+            </div>
+
+            <div class="sub-card">
+              <h3>🎲 โอกาสสุ่มร้านค้า (Roll Odds)</h3>
+              <table id="rollOddsTable" class="odds-table"></table>
+            </div>
+
+            <div class="sub-card">
+              <h3>⚔️ ไอเทมหลัก (BiS) & ของทดแทน</h3>
+              <div id="boardItemHolders" class="holders-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: HYBRID SCREEN SCANNER & SETTINGS ==================== -->
+    <section id="tab-scanner" class="tab-panel">
+      <div class="scanner-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>📷 สแกนหน้าจอเกมอัตโนมัติ</h2>
+            <span class="pill pill-gold">กด Ctrl+V วางภาพได้ทุกหน้า!</span>
+          </div>
+
+          <div class="capture-actions">
+            <button id="startLiveCaptureBtn" class="btn btn-gold">🖥️ แชร์หน้าต่างเกมสด (PC)</button>
+            <button id="snapLiveBtn" class="btn btn-primary hidden">📸 จับภาพตอนนี้</button>
+            <button id="stopLiveCaptureBtn" class="btn btn-ghost hidden">⏹️ หยุดแชร์</button>
+            <label class="btn btn-secondary upload-label">
+              📁 เลือกรูปสกรีนช็อต
+              <input id="screenshotFileInput" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+
+          <video id="liveVideoPreview" class="live-video hidden" autoplay playsinline muted></video>
+
+          <div id="dropZone" class="drop-zone">
+            <img id="capturedImagePreview" class="captured-preview hidden" alt="ภาพหน้าจอเกมที่จับได้" />
+            <div id="dropZonePlaceholder" class="drop-placeholder">
+              <div class="drop-icon">🖼️</div>
+              <p><strong>กด Ctrl+V วางสกรีนช็อต หรือลากรูปมาวางที่นี่</strong></p>
+              <p class="muted">รองรับทั้งหน้าเลือก Augment, หน้าบอร์ดเกม, และร้านค้า (ทั้งภาษาไทยและอังกฤษ)</p>
+            </div>
+          </div>
+
+          <div class="analyze-bar">
+            <button id="runOfflineOcrBtn" class="btn btn-secondary">
+              🔍 สแกน Offline OCR (ฟรี 100%)
+            </button>
+            <button id="runAiVisionBtn" class="btn btn-gold">
+              🤖 วิเคราะห์ด้วย AI Coach (Gemini)
+            </button>
+          </div>
+
+          <div id="scanStatusBox" class="scan-status hidden"></div>
+        </div>
+
+        <div class="scanner-right">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>🧠 คำแนะนำจากภาพหน้าจอ</h2>
+            </div>
+            <div id="scanResultBox" class="scan-result">
+              <p class="muted">วางภาพหน้าจอเกมด้านซ้าย แล้วกดสแกนเพื่อให้โค้ชอ่านไอเทม ตัวละคร Augment และแนะนำทางเล่นทันที</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>⚙️ ตั้งค่า AI Coach (Gemini API Key)</h2>
+              <span class="pill pill-subtle">เก็บเฉพาะในเครื่องคุณ</span>
+            </div>
+            <div class="settings-form">
+              <label for="geminiApiKey">Gemini API Key (ขอฟรีที่ aistudio.google.com)</label>
+              <input id="geminiApiKey" type="password" placeholder="AIzaSy..." autocomplete="off" />
+
+              <div class="settings-row">
+                <div>
+                  <label for="geminiModelSelect">โมเดล</label>
+                  <select id="geminiModelSelect">
+                    <option value="gemini-2.5-flash" selected>gemini-2.5-flash (เร็ว & แม่น)</option>
+                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="visionQuestionInput">คำถามเสริม (ไม่บังคับ)</label>
+                  <input id="visionQuestionInput" type="text" placeholder="เช่น ควรเปลี่ยนสายไหม?" />
+                </div>
+              </div>
+              <div class="settings-actions">
+                <button id="saveSettingsBtn" class="btn btn-primary btn-sm">💾 บันทึก</button>
+                <button id="clearApiKeyBtn" class="btn btn-ghost btn-sm">🗑️ ลบ Key</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advanced Data Editor tucked cleanly inside details so UI stays calm -->
+          <details class="panel advanced-details">
+            <summary class="advanced-summary">📦 ขั้นสูง: แก้ไข / อัปเดตฐานข้อมูลแพตช์ (JSON)</summary>
+            <div style="margin-top:10px;">
+              <div class="settings-actions" style="margin-bottom:8px;">
+                <button id="loadJsonEditorBtn" class="btn btn-secondary btn-sm">📂 โหลด JSON ปัจจุบัน</button>
+                <button id="saveJsonEditorBtn" class="btn btn-gold btn-sm">💾 บันทึก JSON ใหม่</button>
+                <button id="exportJsonBtn" class="btn btn-ghost btn-sm">⬇️ ดาวน์โหลด</button>
+                <button id="resetJsonBtn" class="btn btn-ghost btn-sm">↩️ รีเซ็ต Set 19</button>
+              </div>
+              <textarea id="jsonEditor" class="json-editor" rows="7" spellcheck="false"></textarea>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/local-engine.js?v=12"></script>
+  <script src="/static/js/app.js?v=12"></script>
+  <script src="/static/js/scanner.js?v=12"></script>
+</body>
+</html>
