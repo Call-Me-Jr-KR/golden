@@ -157,29 +157,54 @@ const GSApp = {
   },
 
   bindNavigation() {
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    document.querySelectorAll(".tab-btn, .mnav-btn").forEach((btn) => {
       btn.addEventListener("click", () => this.switchTab(btn.dataset.tab));
     });
     document.getElementById("quickScanBtn")?.addEventListener("click", () => {
       this.switchTab("scanner");
     });
     document.getElementById("gotoAugmentBtn")?.addEventListener("click", () => {
+      this.closeMobileDrawer();
       this.switchTab("augments");
+    });
+
+    // iPhone / iPad Split View Bottom Sheet Input Drawer
+    document.getElementById("openDrawerFab")?.addEventListener("click", () => this.openMobileDrawer());
+    document.getElementById("closeDrawerBtn")?.addEventListener("click", () => this.closeMobileDrawer());
+    document.getElementById("mobileDrawerBackdrop")?.addEventListener("click", () => this.closeMobileDrawer());
+
+    // iPad Landscape Live Board Dock expand shortcut
+    document.getElementById("dockOpenFullBtn")?.addEventListener("click", () => {
+      this.switchTab("board");
     });
   },
 
+  openMobileDrawer() {
+    document.getElementById("inputPanelDrawer")?.classList.add("sheet-open");
+    document.getElementById("mobileDrawerBackdrop")?.classList.remove("hidden");
+  },
+
+  closeMobileDrawer() {
+    document.getElementById("inputPanelDrawer")?.classList.remove("sheet-open");
+    document.getElementById("mobileDrawerBackdrop")?.classList.add("hidden");
+  },
+
   switchTab(tabName) {
-    document.querySelectorAll(".tab-btn").forEach((b) => {
+    document.querySelectorAll(".tab-btn, .mnav-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.tab === tabName);
     });
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.toggle("active", p.id === `tab-${tabName}`);
     });
+    const fab = document.getElementById("openDrawerFab");
+    if (fab) fab.classList.toggle("hidden", tabName !== "comps");
+    this.closeMobileDrawer();
     if (tabName === "items") {
       this.renderItemMatrix();
       this.renderBisLookup();
     }
     if (tabName === "board") this.renderBoardView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   },
 
   bindMatchBar() {
@@ -606,6 +631,46 @@ const GSApp = {
         this.changeComponent(id, -1);
       });
     });
+
+    // Also render Mobile 1-Tap 9-Component Quick Strip (iPhone 17 Pro Max!)
+    const mqBar = document.getElementById("mobileQuickCompBar");
+    if (mqBar) {
+      mqBar.innerHTML = this.data.components
+        .map((c) => {
+          const count = this.state.components[c.id] || 0;
+          return `
+          <div class="mq-comp-btn ${count > 0 ? "selected" : ""}" data-mq-comp="${c.id}" title="${c.name_th} (แตะเพิ่ม / กดลบด้านซ้าย)">
+            ${count > 0 ? `<button class="comp-minus-btn" data-mq-minus="${c.id}">-</button>` : ""}
+            ${count > 0 ? `<span class="comp-count-badge">${count}</span>` : ""}
+            ${this.imgTag(c.image, c.name_en)}
+          </div>`;
+        })
+        .join("");
+      mqBar.querySelectorAll(".mq-comp-btn").forEach((btn) => {
+        const id = btn.dataset.mqComp;
+        btn.addEventListener("click", (e) => {
+          if (e.target.dataset.mqMinus) {
+            e.stopPropagation();
+            this.changeComponent(id, -1);
+            return;
+          }
+          this.changeComponent(id, 1);
+        });
+      });
+    }
+    this.updateMobileFabBadge();
+  },
+
+  updateMobileFabBadge() {
+    const badge = document.getElementById("fabCountBadge");
+    if (!badge) return;
+    const total =
+      this.getFlatComponents().length +
+      this.state.completedItems.length +
+      this.state.champions.size +
+      this.state.activeAugments.length;
+    badge.textContent = String(total);
+    badge.classList.toggle("hidden", total === 0);
   },
 
   changeComponent(id, delta) {
@@ -734,6 +799,40 @@ const GSApp = {
     this.renderSlamItems(data.slam_items || []);
     this.renderLockedBanner();
     this.renderActiveCompList();
+    this.renderIpadBoardDock(data);
+    this.updateMobileFabBadge();
+  },
+
+  renderIpadBoardDock(data) {
+    const dockBoard = document.getElementById("dockHexBoard");
+    const dockName = document.getElementById("dockCompName");
+    const dockTips = document.getElementById("dockTipsBox");
+    const dockLv = document.getElementById("dockLvLabel");
+    const dockOdds = document.getElementById("dockOddsStrip");
+    if (!dockBoard) return;
+
+    const allRecs = [...(data.dynamic_comps || []), ...(data.recommendations || [])];
+    const focusRec =
+      (this.state.lockedCompId && allRecs.find((r) => r.comp_id === this.state.lockedCompId)) ||
+      (data.dynamic_comps && data.dynamic_comps[0]) ||
+      (data.recommendations && data.recommendations[0]);
+    if (!focusRec || !focusRec.comp) return;
+
+    const comp = focusRec.comp;
+    if (dockName) dockName.textContent = `${comp.name_th} (${comp.playstyle_th})`;
+    dockBoard.innerHTML = this.buildHexGridHtml(comp);
+    if (dockTips) {
+      dockTips.innerHTML = `
+        <div><strong>🎯 ยืนตำแหน่ง:</strong> ${comp.positioning_tips_th}</div>
+        <div style="margin-top:4px;" class="muted"><strong>📈 แผนตอนนี้:</strong> ${focusRec.next_action_th}</div>`;
+    }
+    if (dockLv) dockLv.textContent = String(this.state.level);
+    if (dockOdds && this.data?.roll_odds) {
+      const row = this.data.roll_odds[this.state.level] || [100, 0, 0, 0, 0];
+      dockOdds.innerHTML = row
+        .map((pct, i) => `<div class="dock-odd-pill c-cost-${i + 1}"><span>${i + 1}g</span><strong>${pct}%</strong></div>`)
+        .join("");
+    }
   },
 
   renderInstantCoachHero(data) {

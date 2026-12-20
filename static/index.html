@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/style.css?v=12" />
+  <link rel="stylesheet" href="/static/css/style.css?v=14" />
 </head>
 <body>
   <!-- Clean Top Header -->
@@ -126,9 +126,21 @@
         </div>
       </div>
 
-      <div class="grid-layout">
-        <!-- Left Sidebar: Ultra-Fast Input -->
-        <aside class="panel input-panel">
+      <!-- Mobile Quick 9-Component Strip (always 1-tap on iPhone without opening drawer!) -->
+      <div id="mobileQuickCompBar" class="mobile-quick-comps"></div>
+
+      <div id="mobileDrawerBackdrop" class="drawer-backdrop hidden"></div>
+
+      <div class="grid-layout command-center-grid">
+        <!-- Left Sidebar (Becomes Smooth Bottom Sheet Drawer on iPhone / iPad Split View!) -->
+        <aside id="inputPanelDrawer" class="panel input-panel">
+          <div class="drawer-mobile-head">
+            <div class="drawer-handle"></div>
+            <div class="drawer-title-row">
+              <strong>🎒 ปรับของดิบ / แชมเปี้ยน / ไอเทม</strong>
+              <button id="closeDrawerBtn" class="btn btn-gold btn-sm">✅ เสร็จสิ้น</button>
+            </div>
+          </div>
           <!-- Unified Omni-Search (1 box adds Champions, Completed Items, or Augments!) -->
           <div class="omni-wrap search-wrap">
             <input
@@ -216,6 +228,29 @@
             <div id="compList" class="comp-list"></div>
           </div>
         </div>
+
+        <!-- Right Sticky Column (iPad Landscape & Wide Desktop Command Center Live Board Dock!) -->
+        <aside id="ipadBoardDock" class="panel ipad-board-dock">
+          <div class="panel-head" style="margin-bottom:8px;">
+            <div>
+              <h2>♟️ บอร์ดสด (Live Board)</h2>
+              <div id="dockCompName" class="muted">คอมพ์อันดับ 1</div>
+            </div>
+            <button id="dockOpenFullBtn" class="link-btn">ขยายใหญ่ →</button>
+          </div>
+          <div class="hex-arena dock-arena">
+            <div class="arena-label">▲ แถวหน้าศัตรู ▲</div>
+            <div id="dockHexBoard" class="hex-board dock-hex-board"></div>
+            <div class="arena-label">▼ แถวหลังเรา ▼</div>
+          </div>
+          <div id="dockTipsBox" class="tips-box" style="margin-top:8px;font-size:11.5px;"></div>
+          <div style="margin-top:10px;">
+            <div class="sub-head" style="margin-bottom:4px;">
+              <h3>🎲 โอกาสสุ่ม Lv.<span id="dockLvLabel">1</span></h3>
+            </div>
+            <div id="dockOddsStrip" class="dock-odds-strip"></div>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -473,8 +508,37 @@
     </section>
   </main>
 
-  <script src="/static/js/local-engine.js?v=12"></script>
-  <script src="/static/js/app.js?v=12"></script>
-  <script src="/static/js/scanner.js?v=12"></script>
+  <!-- Floating Thumb Button on iPhone / iPad Split View to open Input Sheet -->
+  <button id="openDrawerFab" class="mobile-fab" aria-label="เปิดลิ้นชักเลือกตัวละครและไอเทม">
+    🎒 เลือกตัว / ของ <span id="fabCountBadge" class="fab-badge hidden">0</span>
+  </button>
+
+  <!-- Native iOS Frosted-Glass Bottom Tab Bar (Shown on iPhone & iPad Split View <= 860px) -->
+  <nav class="mobile-bottom-nav" aria-label="เมนูล่าง iOS">
+    <button class="mnav-btn active" data-tab="comps">
+      <span class="mnav-ico">⚡</span>
+      <span class="mnav-lbl">โค้ช</span>
+    </button>
+    <button class="mnav-btn" data-tab="augments">
+      <span class="mnav-ico">✨</span>
+      <span class="mnav-lbl">Augment</span>
+    </button>
+    <button class="mnav-btn" data-tab="items">
+      <span class="mnav-ico">⚔️</span>
+      <span class="mnav-lbl">ไอเทม</span>
+    </button>
+    <button class="mnav-btn" data-tab="board">
+      <span class="mnav-ico">♟️</span>
+      <span class="mnav-lbl">บอร์ด</span>
+    </button>
+    <button class="mnav-btn" data-tab="scanner">
+      <span class="mnav-ico">📷</span>
+      <span class="mnav-lbl">สแกน</span>
+    </button>
+  </nav>
+
+  <script src="/static/js/local-engine.js?v=13"></script>
+  <script src="/static/js/app.js?v=13"></script>
+  <script src="/static/js/scanner.js?v=13"></script>
 </body>
 </html>
