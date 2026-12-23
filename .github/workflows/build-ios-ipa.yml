@@ -1,8 +1,6 @@
 name: Build iOS IPA (Golden Spatula Coach)
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
