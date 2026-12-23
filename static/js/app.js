@@ -314,7 +314,7 @@ const GSApp = {
           titleEl.textContent = "🧠 คอมพ์คำนวณสดสำหรับสถานการณ์นี้";
           hintEl.textContent = "แตะรูปตัวละครในการ์ดเพื่อติ๊กว่า \"ซื้อแล้ว\" ได้ทันที • กด \"♟️ ดูบอร์ด\" เพื่อดูตำแหน่งยืนตรงนี้เลย";
         } else {
-          titleEl.textContent = "📚 สูตรคอมพ์เมต้าอ้างอิง (Patch 19.2)";
+          titleEl.textContent = "📚 สูตรคอมพ์เมต้าอ้างอิง (Patch 19.2b)";
           hintEl.textContent = "เทียบความเข้ากันกับสูตรเมต้ายอดนิยมประจำแพตช์";
         }
         this.renderActiveCompList();

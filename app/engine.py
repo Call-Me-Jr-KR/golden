@@ -195,11 +195,19 @@ def _simulate_unit_stats(
     mitigation = (1.0 + avg_def / 100.0) / max(0.35, 1.0 - durability)
     ehp = (hp + heal * 1.2) * mitigation + shield * (1.0 + avg_def / 140.0)
 
-    # Cast rate (casts per second)
-    eff_mana_max = max(20.0, mana_max - mana_discount)
-    tank_hit_mana = 7.0 if is_front else 1.0
-    mana_per_sec = final_as * mana_per_atk + mana_regen + tank_hit_mana
-    casts_per_sec = min(1.2, mana_per_sec / eff_mana_max)
+    # Cast rate (casts per second) — handle Ammo (Gnar/Jhin), Time (Smeech), and Manaless (Olaf/Kennen)
+    off_role = (ch.get("official_role") or "").lower()
+    if "ammo" in off_role and 0 < mana_max <= 10:
+        casts_per_sec = min(1.5, final_as / max(1.0, mana_max))
+    elif "time" in off_role and 0 < mana_max <= 10:
+        casts_per_sec = min(1.0, 1.0 / max(2.0, mana_max))
+    elif "manaless" in off_role or mana_max <= 0:
+        casts_per_sec = 0.28
+    else:
+        eff_mana_max = max(20.0, mana_max - mana_discount)
+        tank_hit_mana = 7.0 if is_front else 1.0
+        mana_per_sec = final_as * mana_per_atk + mana_regen + tank_hit_mana
+        casts_per_sec = min(1.2, mana_per_sec / eff_mana_max)
 
     # Auto DPS & Skill DPS
     auto_dps = final_ad * final_as * crit_mult * amp_mult
@@ -510,28 +518,55 @@ def _item_map(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def _champ_profile(ch: dict[str, Any]) -> dict[str, Any]:
+    off_role = (ch.get("official_role") or "").lower()
     role = (ch.get("role") or "").lower()
     traits = set(ch.get("traits", []))
-    is_frontline = any(
-        k in role for k in ("tank", "bruiser", "boss")
-    ) or bool(traits & {"Frontman", "Bodyguard", "Juggernaut"})
-    is_melee = any(k in role for k in ("melee", "assassin", "bruiser"))
-    is_carry = any(k in role for k in ("carry", "assassin")) or (
-        ch.get("cost", 1) >= 4 and not is_frontline
+    rng = int((ch.get("stats") or {}).get("range", 1 if "tank" in role else 4))
+
+    is_tank_role = ("tank" in off_role) or ("tank" in role)
+    if is_tank_role:
+        is_frontline = True
+    elif rng >= 3:
+        is_frontline = False
+    else:
+        is_frontline = any(k in role for k in ("bruiser", "boss")) or bool(
+            traits & {"Frontman", "Bodyguard", "Juggernaut"}
+        )
+
+    is_melee = (
+        rng <= 2
+        and not is_tank_role
+        and (
+            any(k in off_role for k in ("fighter", "assassin", "time"))
+            or any(k in role for k in ("melee", "assassin", "fighter", "bruiser", "boss"))
+        )
+    )
+    is_carry = (
+        not is_tank_role
+        and "support" not in role
+        and (
+            any(k in off_role for k in ("marksman", "caster", "fighter", "assassin", "specialist"))
+            or any(k in role for k in ("carry", "assassin", "boss"))
+            or (ch.get("cost", 1) >= 4 and not is_frontline)
+        )
     )
 
-    if "hybrid" in role or "ap/as" in role:
-        arch = "HYBRID_AS"
-    elif is_frontline and not is_carry:
+    if is_tank_role or (is_frontline and not is_carry):
         arch = "TANK"
-    elif "ap" in role and is_melee:
+    elif "magicmarksman" in off_role or "ap/as" in role or "hybrid" in role:
+        arch = "HYBRID_AS"
+    elif any(k in off_role for k in ("magicfighter", "magicassassin")) or ("ap" in role and is_melee):
         arch = "AP_MELEE"
-    elif "ap" in role or bool(traits & {"Arcanist", "Prodigy", "Choreographer", "Encore"}):
-        arch = "AP_CASTER"
-    elif is_melee or bool(traits & {"Renegade", "Slayer"}):
+    elif any(k in off_role for k in ("attackfighter", "attackassassin", "attackspecialist_time")) or (
+        is_melee and "ap" not in role
+    ):
         arch = "AD_MELEE"
-    elif bool(traits & {"Swiftstriker", "Hitmaker", "Trickshot"}):
+    elif any(k in off_role for k in ("magiccaster", "magicspecialist")) or "ap" in role:
+        arch = "AP_CASTER"
+    elif any(k in off_role for k in ("attackmarksman", "attackcaster", "hybridspecialist", "attackspecialist")) or "ad" in role:
         arch = "AD_RANGED"
+    elif bool(traits & {"Arcanist", "Prodigy"}):
+        arch = "AP_CASTER"
     else:
         arch = "AD_RANGED"
 

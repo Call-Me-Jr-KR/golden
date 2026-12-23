@@ -123,31 +123,73 @@
   }
 
   function champProfile(ch) {
+    const offRole = (ch.official_role || "").toLowerCase();
     const role = (ch.role || "").toLowerCase();
     const traits = new Set(ch.traits || []);
-    const isFrontline =
-      role.includes("tank") ||
-      role.includes("bruiser") ||
-      role.includes("boss") ||
-      traits.has("Frontman") ||
-      traits.has("Bodyguard") ||
-      traits.has("Juggernaut");
-    const isMelee = role.includes("melee") || role.includes("assassin") || role.includes("bruiser");
-    const isCarry = role.includes("carry") || role.includes("assassin") || ((ch.cost || 1) >= 4 && !isFrontline);
+    const rng = Number((ch.stats || {}).range ?? (role.includes("tank") ? 1 : 4));
+
+    const isTankRole = offRole.includes("tank") || role.includes("tank");
+    let isFrontline = false;
+    if (isTankRole) isFrontline = true;
+    else if (rng >= 3) isFrontline = false;
+    else {
+      isFrontline =
+        role.includes("bruiser") ||
+        role.includes("boss") ||
+        traits.has("Frontman") ||
+        traits.has("Bodyguard") ||
+        traits.has("Juggernaut");
+    }
+
+    const isMelee =
+      rng <= 2 &&
+      !isTankRole &&
+      (offRole.includes("fighter") ||
+        offRole.includes("assassin") ||
+        offRole.includes("time") ||
+        role.includes("melee") ||
+        role.includes("assassin") ||
+        role.includes("fighter") ||
+        role.includes("bruiser") ||
+        role.includes("boss"));
+
+    const isCarry =
+      !isTankRole &&
+      !role.includes("support") &&
+      (offRole.includes("marksman") ||
+        offRole.includes("caster") ||
+        offRole.includes("fighter") ||
+        offRole.includes("assassin") ||
+        offRole.includes("specialist") ||
+        role.includes("carry") ||
+        role.includes("assassin") ||
+        role.includes("boss") ||
+        ((ch.cost || 1) >= 4 && !isFrontline));
 
     let archetype = "AD_RANGED";
-    if (role.includes("hybrid") || role.includes("ap/as")) archetype = "HYBRID_AS";
-    else if (isFrontline && !isCarry) archetype = "TANK";
-    else if (role.includes("ap") && isMelee) archetype = "AP_MELEE";
+    if (isTankRole || (isFrontline && !isCarry)) archetype = "TANK";
+    else if (offRole.includes("magicmarksman") || role.includes("ap/as") || role.includes("hybrid"))
+      archetype = "HYBRID_AS";
+    else if (offRole.includes("magicfighter") || offRole.includes("magicassassin") || (role.includes("ap") && isMelee))
+      archetype = "AP_MELEE";
     else if (
-      role.includes("ap") ||
-      traits.has("Arcanist") ||
-      traits.has("Prodigy") ||
-      traits.has("Choreographer") ||
-      traits.has("Encore")
-    ) {
+      offRole.includes("attackfighter") ||
+      offRole.includes("attackassassin") ||
+      offRole.includes("attackspecialist_time") ||
+      (isMelee && !role.includes("ap"))
+    )
+      archetype = "AD_MELEE";
+    else if (offRole.includes("magiccaster") || offRole.includes("magicspecialist") || role.includes("ap"))
       archetype = "AP_CASTER";
-    } else if (isMelee || traits.has("Renegade") || traits.has("Slayer")) archetype = "AD_MELEE";
+    else if (
+      offRole.includes("attackmarksman") ||
+      offRole.includes("attackcaster") ||
+      offRole.includes("hybridspecialist") ||
+      offRole.includes("attackspecialist") ||
+      role.includes("ad")
+    )
+      archetype = "AD_RANGED";
+    else if (traits.has("Arcanist") || traits.has("Prodigy")) archetype = "AP_CASTER";
     else archetype = "AD_RANGED";
 
     return { is_frontline: isFrontline, is_melee: isMelee, is_carry: isCarry, archetype };
@@ -292,9 +334,19 @@
     const mitigation = (1 + avgDef / 100) / Math.max(0.35, 1 - durability);
     const ehp = (hp + heal * 1.2) * mitigation + shield * (1 + avgDef / 140);
 
-    const effManaMax = Math.max(20, manaMax - manaDiscount);
-    const manaPerSec = finalAs * manaPerAtk + manaRegen + (isFront ? 7 : 1);
-    const castsPerSec = Math.min(1.2, manaPerSec / effManaMax);
+    const offRole = (ch.official_role || "").toLowerCase();
+    let castsPerSec;
+    if (offRole.includes("ammo") && manaMax > 0 && manaMax <= 10) {
+      castsPerSec = Math.min(1.5, finalAs / Math.max(1, manaMax));
+    } else if (offRole.includes("time") && manaMax > 0 && manaMax <= 10) {
+      castsPerSec = Math.min(1.0, 1 / Math.max(2, manaMax));
+    } else if (offRole.includes("manaless") || manaMax <= 0) {
+      castsPerSec = 0.28;
+    } else {
+      const effManaMax = Math.max(20, manaMax - manaDiscount);
+      const manaPerSec = finalAs * manaPerAtk + manaRegen + (isFront ? 7 : 1);
+      castsPerSec = Math.min(1.2, manaPerSec / effManaMax);
+    }
 
     const autoDps = finalAd * finalAs * critMult * ampMult;
     const dmgs = sk.base_dmg || [200, 320, 550];
